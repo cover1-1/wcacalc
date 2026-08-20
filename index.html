@@ -2,33 +2,223 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>WCA Avg Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta
+    name="description"
+    content="Scan a WCA competition scorecard or enter solve times manually to calculate your Average of 5."
+  />
+
+  <title>Carl's Awesome Calculator | WCA Average Calculator</title>
+
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
-  <div class="container">
-    <h1>WCA Average Calculator</h1>
+  <main class="container">
+    <header class="hero">
+      <p class="eyebrow">WCA Competition Tool</p>
+      <h1>Carl's Awesome Calculator</h1>
+      <p class="subtitle">
+        Scan a scorecard or enter your solve times to calculate an
+        Average of 5.
+      </p>
+    </header>
 
-    <!-- OCR Upload Section -->
-    <section>
-      <h2>Upload Image</h2>
-      <input type="file" id="imageInput" accept="image/*" />
-      <button onclick="extractText()">Calculate</button>
-      <pre id="ocrResult">Result will appear here...</pre>
+    <!-- OCR SECTION -->
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <p class="step-label">OPTION 1</p>
+          <h2>Scan a Scorecard</h2>
+        </div>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0">
+        <div class="upload-icon" aria-hidden="true">↑</div>
+
+        <h3>Drop your scorecard here</h3>
+
+        <p>
+          or
+          <label for="imageInput" class="upload-link">browse for an image</label>
+        </p>
+
+        <p class="file-types">
+          PNG, JPG, JPEG, WEBP
+        </p>
+
+        <input
+          type="file"
+          id="imageInput"
+          accept="image/png,image/jpeg,image/webp,image/jpg"
+          hidden
+        />
+      </div>
+
+      <div id="imagePreviewContainer" class="image-preview-container hidden">
+        <img id="imagePreview" alt="Selected scorecard preview" />
+        <button id="removeImageButton" class="secondary-button" type="button">
+          Remove image
+        </button>
+      </div>
+
+      <button id="scanButton" class="primary-button full-width" type="button" disabled>
+        Scan Scorecard
+      </button>
+
+      <div id="ocrStatus" class="status hidden" role="status" aria-live="polite">
+        <div class="spinner"></div>
+        <div>
+          <strong id="ocrStatusTitle">Reading scorecard...</strong>
+          <span id="ocrStatusMessage">Starting OCR...</span>
+        </div>
+      </div>
+
+      <div id="ocrTextContainer" class="ocr-text-container hidden">
+        <label for="ocrText">Raw OCR output</label>
+        <pre id="ocrText"></pre>
+      </div>
+
+      <div id="ocrResultsContainer" class="hidden">
+        <div class="results-heading">
+          <div>
+            <p class="step-label">DETECTED TIMES</p>
+            <h3>Review before calculating</h3>
+          </div>
+          <p class="helper-text">
+            Correct anything OCR may have misread.
+          </p>
+        </div>
+
+        <div id="ocrTimesGrid" class="times-grid"></div>
+
+        <button id="calculateOcrButton" class="primary-button full-width" type="button">
+          Calculate Ao5
+        </button>
+      </div>
     </section>
 
-    <!-- Manual Input Section -->
-    <section>
-      <h2>Enter Times Manually</h2>
-      <input type="text" id="timesInput" placeholder="Enter 5 times, space-separated" />
-      <button onclick="calculateAverage()">Calculate Average</button>
-      <div id="avgResult"></div>
+    <!-- MANUAL SECTION -->
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <p class="step-label">OPTION 2</p>
+          <h2>Enter Times Manually</h2>
+        </div>
+      </div>
+
+      <p class="section-description">
+        Enter five results. Use <strong>+2</strong> for a two-second penalty
+        and <strong>DNF</strong> for a did-not-finish result.
+      </p>
+
+      <div id="manualTimesGrid" class="times-grid">
+        <div class="time-input-group">
+          <label for="manualTime1">Solve 1</label>
+          <input
+            type="text"
+            id="manualTime1"
+            class="time-input"
+            placeholder="12.43"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="time-input-group">
+          <label for="manualTime2">Solve 2</label>
+          <input
+            type="text"
+            id="manualTime2"
+            class="time-input"
+            placeholder="11.82"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="time-input-group">
+          <label for="manualTime3">Solve 3</label>
+          <input
+            type="text"
+            id="manualTime3"
+            class="time-input"
+            placeholder="13.55"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="time-input-group">
+          <label for="manualTime4">Solve 4</label>
+          <input
+            type="text"
+            id="manualTime4"
+            class="time-input"
+            placeholder="12.07"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="time-input-group">
+          <label for="manualTime5">Solve 5</label>
+          <input
+            type="text"
+            id="manualTime5"
+            class="time-input"
+            placeholder="14.01"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <button id="calculateManualButton" class="primary-button full-width" type="button">
+        Calculate Ao5
+      </button>
     </section>
-  </div>
+
+    <!-- ERROR -->
+    <div id="errorMessage" class="error-message hidden" role="alert"></div>
+
+    <!-- RESULTS -->
+    <section id="resultCard" class="card result-card hidden">
+      <div class="results-heading">
+        <div>
+          <p class="step-label">RESULT</p>
+          <h2>Your Average of 5</h2>
+        </div>
+      </div>
+
+      <div class="main-result">
+        <span class="main-result-label">Ao5</span>
+        <span id="averageResult" class="main-result-value">--</span>
+      </div>
+
+      <div class="result-details">
+        <div class="result-stat">
+          <span class="result-label">Best</span>
+          <strong id="bestResult">--</strong>
+        </div>
+
+        <div class="result-stat">
+          <span class="result-label">Worst</span>
+          <strong id="worstResult">--</strong>
+        </div>
+      </div>
+
+      <div id="calculationExplanation" class="calculation-explanation"></div>
+
+      <button id="resetButton" class="secondary-button full-width" type="button">
+        Start Over
+      </button>
+    </section>
+
+    <footer>
+      <p>
+        Built for WCA-style Average of 5 calculations.
+      </p>
+    </footer>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4"></script>
   <script src="script.js"></script>
 </body>
 </html>
-
