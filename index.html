@@ -6,7 +6,7 @@
 
   <meta
     name="description"
-    content="Scan a WCA competition scorecard or enter solve times manually to calculate your Average of 5."
+    content="Scan a WCA competition scorecard or enter solve times manually to calculate an Average of 5."
   />
 
   <title>Carl's Awesome Calculator | WCA Average Calculator</title>
@@ -20,21 +20,26 @@
       <p class="eyebrow">WCA Competition Tool</p>
       <h1>Carl's Awesome Calculator</h1>
       <p class="subtitle">
-        Scan a scorecard or enter your solve times to calculate an
-        Average of 5.
+        Photograph a scorecard or type your five results to get the Average of 5.
       </p>
     </header>
 
     <!-- OCR SECTION -->
-    <section class="card">
+    <section class="card" aria-labelledby="scanHeading">
       <div class="section-heading">
         <div>
-          <p class="step-label">OPTION 1</p>
-          <h2>Scan a Scorecard</h2>
+          <p class="step-label">Option 1</p>
+          <h2 id="scanHeading">Scan a scorecard</h2>
         </div>
       </div>
 
-      <div id="dropZone" class="drop-zone" tabindex="0">
+      <div
+        id="dropZone"
+        class="drop-zone"
+        tabindex="0"
+        role="button"
+        aria-label="Choose a scorecard photo, or drop one here"
+      >
         <div class="upload-icon" aria-hidden="true">↑</div>
 
         <h3>Drop your scorecard here</h3>
@@ -44,9 +49,7 @@
           <label for="imageInput" class="upload-link">browse for an image</label>
         </p>
 
-        <p class="file-types">
-          PNG, JPG, JPEG, WEBP
-        </p>
+        <p class="file-types">PNG, JPG, JPEG, WEBP · up to 25 MB</p>
 
         <input
           type="file"
@@ -64,26 +67,34 @@
       </div>
 
       <button id="scanButton" class="primary-button full-width" type="button" disabled>
-        Scan Scorecard
+        Scan scorecard
       </button>
 
       <div id="ocrStatus" class="status hidden" role="status" aria-live="polite">
-        <div class="spinner"></div>
-        <div>
-          <strong id="ocrStatusTitle">Reading scorecard...</strong>
-          <span id="ocrStatusMessage">Starting OCR...</span>
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="status-body">
+          <strong id="ocrStatusTitle">Reading scorecard…</strong>
+          <span id="ocrStatusMessage">Starting OCR…</span>
+          <div class="progress-track">
+            <div id="ocrProgressBar" class="progress-bar hidden"></div>
+          </div>
         </div>
       </div>
 
-      <div id="ocrTextContainer" class="ocr-text-container hidden">
-        <label for="ocrText">Raw OCR output</label>
+      <figure id="scanPreview" class="scan-preview hidden">
+        <canvas id="scanCanvas" aria-label="Straightened scorecard with detected rows outlined"></canvas>
+        <figcaption id="scanNote"></figcaption>
+      </figure>
+
+      <details id="ocrTextContainer" class="ocr-text-container hidden">
+        <summary>Raw OCR output</summary>
         <pre id="ocrText"></pre>
-      </div>
+      </details>
 
       <div id="ocrResultsContainer" class="hidden">
         <div class="results-heading">
           <div>
-            <p class="step-label">DETECTED TIMES</p>
+            <p class="step-label">Detected times</p>
             <h3>Review before calculating</h3>
           </div>
           <p class="helper-text">
@@ -93,6 +104,8 @@
 
         <div id="ocrTimesGrid" class="times-grid"></div>
 
+        <p id="ocrReviewNote" class="review-note helper-text"></p>
+
         <button id="calculateOcrButton" class="primary-button full-width" type="button">
           Calculate Ao5
         </button>
@@ -100,73 +113,49 @@
     </section>
 
     <!-- MANUAL SECTION -->
-    <section class="card">
+    <section class="card" aria-labelledby="manualHeading">
       <div class="section-heading">
         <div>
-          <p class="step-label">OPTION 2</p>
-          <h2>Enter Times Manually</h2>
+          <p class="step-label">Option 2</p>
+          <h2 id="manualHeading">Enter times manually</h2>
         </div>
       </div>
 
       <p class="section-description">
-        Enter five results. Use <strong>+2</strong> for a two-second penalty
-        and <strong>DNF</strong> for a did-not-finish result.
+        Enter five results, or paste a list like <code>6.87 6.40 6.85 DNF 5.87</code>.
+        Use <strong>+2</strong> for a two-second penalty and <strong>DNF</strong> for a
+        did-not-finish result.
       </p>
 
       <div id="manualTimesGrid" class="times-grid">
         <div class="time-input-group">
           <label for="manualTime1">Solve 1</label>
-          <input
-            type="text"
-            id="manualTime1"
-            class="time-input"
-            placeholder="12.43"
-            autocomplete="off"
-          />
+          <input type="text" id="manualTime1" class="time-input" placeholder="6.87"
+            autocomplete="off" inputmode="text" />
         </div>
 
         <div class="time-input-group">
           <label for="manualTime2">Solve 2</label>
-          <input
-            type="text"
-            id="manualTime2"
-            class="time-input"
-            placeholder="11.82"
-            autocomplete="off"
-          />
+          <input type="text" id="manualTime2" class="time-input" placeholder="6.40"
+            autocomplete="off" inputmode="text" />
         </div>
 
         <div class="time-input-group">
           <label for="manualTime3">Solve 3</label>
-          <input
-            type="text"
-            id="manualTime3"
-            class="time-input"
-            placeholder="13.55"
-            autocomplete="off"
-          />
+          <input type="text" id="manualTime3" class="time-input" placeholder="6.85"
+            autocomplete="off" inputmode="text" />
         </div>
 
         <div class="time-input-group">
           <label for="manualTime4">Solve 4</label>
-          <input
-            type="text"
-            id="manualTime4"
-            class="time-input"
-            placeholder="12.07"
-            autocomplete="off"
-          />
+          <input type="text" id="manualTime4" class="time-input" placeholder="5.32"
+            autocomplete="off" inputmode="text" />
         </div>
 
         <div class="time-input-group">
           <label for="manualTime5">Solve 5</label>
-          <input
-            type="text"
-            id="manualTime5"
-            class="time-input"
-            placeholder="14.01"
-            autocomplete="off"
-          />
+          <input type="text" id="manualTime5" class="time-input" placeholder="5.87"
+            autocomplete="off" inputmode="text" />
         </div>
       </div>
 
@@ -179,11 +168,11 @@
     <div id="errorMessage" class="error-message hidden" role="alert"></div>
 
     <!-- RESULTS -->
-    <section id="resultCard" class="card result-card hidden">
+    <section id="resultCard" class="card result-card hidden" aria-labelledby="resultHeading" aria-live="polite">
       <div class="results-heading">
         <div>
-          <p class="step-label">RESULT</p>
-          <h2>Your Average of 5</h2>
+          <p class="step-label">Result</p>
+          <h2 id="resultHeading">Average of 5</h2>
         </div>
       </div>
 
@@ -204,21 +193,24 @@
         </div>
       </div>
 
-      <div id="calculationExplanation" class="calculation-explanation"></div>
+      <p id="calculationExplanation" class="calculation-explanation"></p>
 
       <button id="resetButton" class="secondary-button full-width" type="button">
-        Start Over
+        Start over
       </button>
     </section>
 
     <footer>
       <p>
-        Built for WCA-style Average of 5 calculations.
+        Works out WCA-style Average of 5 results. Results are truncated to the
+        hundredth, the way competition times are recorded.
       </p>
     </footer>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4"></script>
-  <script src="script.js"></script>
+  <!-- Pinned build: updates to the OCR library should be a deliberate change.
+       A local copy is on the roadmap so the tool works offline at a venue. -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script type="module" src="src/app.js"></script>
 </body>
 </html>
